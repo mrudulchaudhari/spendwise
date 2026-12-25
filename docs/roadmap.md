@@ -64,7 +64,7 @@ mobile app can be built later against the same API without backend changes.
   roadmap up to date.
 - **Issues** describe the why, the topics involved, steps with hints, the tests
   to write, what "done" means, pitfalls and references. They give hints, not
-  finished code.
+  finished code. Large issues are split into sub-issues, one PR each.
 - **Decisions:** an issue with a *Decision needed* section lists the options.
   The implementer decides; the reviewer records the decision as an ADR.
 - **Review comments** are tagged **must fix** (blocks merging), **should fix**
@@ -76,10 +76,15 @@ mobile app can be built later against the same API without backend changes.
 
 ## 4. Modules
 
-Each module is a GitHub milestone, and each of its sub-modules is one issue and
-one pull request: see the
-[milestones](https://github.com/mrudulchaudhari/spendwise/milestones). Backend
-modules come first; the web UI starts once the API it needs exists.
+Each module is a GitHub
+[milestone](https://github.com/mrudulchaudhari/spendwise/milestones). Inside it:
+
+- **Parent issues** give the overview: why, topics, pitfalls and references.
+- **Sub-issues** are the units of work, one small PR each. Every API endpoint
+  is its own sub-issue (schema, service function, route and tests).
+- Small parents with no sub-issues are worked on directly.
+
+Backend modules come first; the web UI starts once the API it needs exists.
 
 | #   | Module                  | What it delivers                                                                                    | ADRs            |
 | --- | ----------------------- | --------------------------------------------------------------------------------------------------- | --------------- |
