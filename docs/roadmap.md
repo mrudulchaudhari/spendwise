@@ -51,17 +51,40 @@ mobile app can be built later against the same API without backend changes.
   `pyrefly check`, `pytest`.
 - **One issue per pull request.** Each PR adds unit tests (`tests/unit/`) and
   integration tests (`tests/integration/`, real app and Postgres) for what it
-  adds (ADR-0009), and an ADR when it makes a decision worth remembering.
+  adds (ADR-0009).
 - **Conventional Commits** (`feat(ingest): …`, `fix(parser): …`).
 
 ---
 
-## 3. Modules
+## 3. Working agreement
 
-Each module is a GitHub milestone, and each of its sub-modules is one issue and
-one pull request: see the
-[milestones](https://github.com/mrudulchaudhari/spendwise/milestones). Backend
-modules come first; the web UI starts once the API it needs exists.
+- **Implementer (maintainer):** writes the code and tests for each issue on its
+  own branch, and opens a PR with `Closes #N`.
+- **Reviewer:** reviews every PR, writes the ADRs, and keeps the issues and this
+  roadmap up to date.
+- **Issues** describe the why, the topics involved, steps with hints, the tests
+  to write, what "done" means, pitfalls and references. They give hints, not
+  finished code. Large issues are split into sub-issues, one PR each.
+- **Decisions:** an issue with a *Decision needed* section lists the options.
+  The implementer decides; the reviewer records the decision as an ADR.
+- **Review comments** are tagged **must fix** (blocks merging), **should fix**
+  (strongly recommended) or **nit** (optional).
+- **Merging:** PRs target `main` and merge once CI is green and every
+  **must fix** is resolved.
+
+---
+
+## 4. Modules
+
+Each module is a GitHub
+[milestone](https://github.com/mrudulchaudhari/spendwise/milestones). Inside it:
+
+- **Parent issues** give the overview: why, topics, pitfalls and references.
+- **Sub-issues** are the units of work, one small PR each. Every API endpoint
+  is its own sub-issue (schema, service function, route and tests).
+- Small parents with no sub-issues are worked on directly.
+
+Backend modules come first; the web UI starts once the API it needs exists.
 
 | #   | Module                  | What it delivers                                                                                    | ADRs            |
 | --- | ----------------------- | --------------------------------------------------------------------------------------------------- | --------------- |
@@ -80,5 +103,6 @@ modules come first; the web UI starts once the API it needs exists.
 | M12 | Web UI                  | Review inbox, transactions, add/paste, dashboard, rules, chat panel                                 | 0008 (proposed) |
 | M13 | Releases                | Version tags, matching image tags, changelog                                                        |                 |
 
-"Done" for every module: CI green, unit and integration tests for the new behaviour, the README
-updated if setup changed, and any new decision recorded as an ADR.
+"Done" for every module: CI green, unit and integration tests for the new behaviour,
+the README updated if setup changed, and any decision recorded as an ADR by the
+reviewer.
