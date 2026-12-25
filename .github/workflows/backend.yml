@@ -1,0 +1,78 @@
+# Quality gates for the backend: every pull request and every push to main.
+#
+# No `paths:` filter on purpose: these jobs are required checks for merging,
+# and a required check that never starts (because a PR only changed docs)
+# would block that PR forever. The whole workflow takes about a minute.
+
+name: backend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per branch; a new push to a PR cancels its outdated run.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: backend
+
+env:
+  UV_LOCKED: "1"  # every uv command fails if uv.lock is out of date
+
+jobs:
+  lint:
+    name: lint and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          working-directory: backend
+          cache-python: true
+      - run: uv sync
+      - name: ruff check
+        run: uv run ruff check --output-format=github .
+      - name: ruff format
+        run: uv run ruff format --check .
+
+  typecheck:
+    name: type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          working-directory: backend
+          cache-python: true
+      - run: uv sync
+      - name: pyrefly check
+        run: uv run pyrefly check --output-format=full-text-with-github
+
+  test:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          working-directory: backend
+          cache-python: true
+      - run: uv sync
+      # Separate steps, so a failure shows which kind of test broke (ADR-0009).
+      - name: unit tests
+        run: uv run pytest -m unit --cov --cov-report=
+      - name: integration tests
+        run: uv run pytest -m integration --cov --cov-append --cov-report=
+      - name: coverage summary
+        if: ${{ !cancelled() }}
+        run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
