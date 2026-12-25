@@ -1,0 +1,80 @@
+[project]
+name = "spendwise"
+version = "0.1.0"
+description = "Turns UPI payment messages into categorised expenses."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.168.4",
+    "pydantic-settings>=2.16.4",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    # Pinned exactly: pyrefly is young and its checks change between releases (ADR-0002).
+    "pyrefly==1.5.3",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+# ---------------------------------------------------------------- ruff
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade: modern syntax for the target version
+    "B",        # bugbear: likely bugs
+    "SIM",      # simplifications
+    "C4",       # comprehensions
+    "RET",      # return statements
+    "PTH",      # pathlib over os.path
+    "ANN",      # every function is annotated
+    "ASYNC",    # async pitfalls
+    "S",        # security (bandit)
+    "PT",       # pytest style
+    "RUF",      # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest works
+
+# ------------------------------------------------------------- pyrefly
+
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+python-version = "3.13"
+
+# -------------------------------------------------------------- pytest
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+asyncio_mode = "auto"  # async tests and fixtures need no decorator
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: fast tests with no network, database or files (tests/unit/)",
+    "integration: tests through the real app and database (tests/integration/)",
+]
+
+[tool.coverage.run]
+source = ["spendwise"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
